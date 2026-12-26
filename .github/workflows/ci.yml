@@ -1,0 +1,53 @@
+name: Lean and Palomar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build and compare (${{ matrix.project }})
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [green50]
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up Lean from the project's toolchain
+        uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          lake-package-directory: ${{ matrix.project }}
+          auto-config: false
+          build: false
+          use-mathlib-cache: false
+          use-github-cache: false
+      - name: Fetch the Mathlib dependencies of the two modules
+        run: |
+          mapfile -t imports < <(awk '$1 == "public" && $2 == "import" && $3 ~ /^Mathlib\./ {print $3}' Challenge.lean Solution.lean | sort -u)
+          lake exe cache get "${imports[@]}"
+      - name: Build the statement and the proof
+        run: |
+          lake build Challenge Solution
+          lake env lean -DwarningAsError=true Solution.lean
+          lake env leanchecker -v Solution
+      - name: Prepare the Comparator sandbox
+        run: |
+          if ! command -v bwrap >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y bubblewrap
+          fi
+      - name: Compare with Lean, NanoDa and con-ron
+        run: bash verify.sh
