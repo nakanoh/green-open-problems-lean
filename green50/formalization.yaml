@@ -1,0 +1,143 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "Green's Problem 50 for downsets in the binary cube"
+  description: >-
+    Let A be a nonempty subset of the n-dimensional binary cube with density
+    α = |A| / 2^n. Suppose that setting any selection of coordinates of any
+    member of A to zero always gives another member of A. Then the set of
+    sums of three elements of A contains a linear subspace of dimension
+    at least n − (3/2) log₂(1/α). Repetitions are allowed. Since A contains
+    zero, the same subspace lies in the tenfold sumset. This proves the
+    downset case of Green's polynomial Bogolyubov conjecture.
+  authors: ["nakanoh"]
+  responsible_maintainers: ["nakanoh"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.CO", "math.NT"]
+  msc2020: ["05D05", "11B13", "11B30"]
+
+sources:
+  - title: "Freiman's theorem in finite fields via extremal set theory"
+    authors: ["Ben Green", "Terence Tao"]
+    type: paper
+    id: "https://doi.org/10.1017/S0963548309009821"
+    location: "arXiv:math/0703668, Lemma 2.11, Proposition 3.2 and the remarks at the end of Section 4, pp. 7, 9–10 and 14"
+    relationship: independently-proves
+    note: >-
+      Section 4 states the three-summand conclusion for downsets.
+      Direct induction on coordinates gives the order of growth in that
+      remark with an explicit constant of 3/2. The quantitative estimate
+      in Proposition 3.2 yields a slightly stronger bound.
+  - title: "100 Open Problems"
+    authors: ["Ben Green"]
+    type: other
+    id: "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#page=25"
+    location: "Section 6, Problem 50 and its comments, p. 25"
+    relationship: adapts
+    note: >-
+      The tenfold sumset statement adds the downset hypothesis to the
+      original problem. Green's comments also discuss three summands.
+  - title: "The shifting technique in extremal set theory"
+    authors: ["Peter Frankl"]
+    type: paper
+    id: "https://www.renyi.hu/~pfrankl/1987-4.pdf#page=18"
+    location: "Surveys in Combinatorics 1987, Corollary 8.4, equation (8.8)"
+    relationship: background
+    note: >-
+      The sets of zero coordinates give the three-family intersection
+      condition related to the counting lemma in the proof.
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/b6fe7d859c0423d83266ac31f855021101e0bb55/FormalConjectures/GreensOpenProblems/50.lean"
+    relationship: adapts
+    note: >-
+      Green50.green_50 supplies the unrestricted statement. The tenfold
+      variant retains its quantifier order, expands the binary vector space
+      abbreviation and adds Green50.IsDownset A. This project imports
+      Mathlib directly and uses no proof from formal-conjectures.
+
+status:
+  scope: >-
+    Both conclusions hold for all natural dimensions, including zero, and
+    all positive densities of downsets. The empty set is excluded. In
+    dimension zero the only nonempty set contains just the zero vector.
+    At density one the whole space works. A negative lower bound on
+    dimension is allowed. The unrestricted conjecture remains outside the
+    scope of this project. Priority of formalization is unknown.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "Green50.green_50.variants.downset_three"
+      file: "Solution.lean"
+      comparator_config: "comparator.json"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "Green50.green_50.variants.downset"
+      file: "Solution.lean"
+      comparator_config: "comparator.json"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI GPT-6"]
+      framework: "OpenAI Codex in ChatGPT"
+      tool_setup: >-
+        AI agents investigated the sources, developed the coordinate
+        induction, wrote the Lean proofs, checked compiler diagnostics and
+        prepared the Challenge, build configuration and documentation.
+      prompting_notes: >-
+        The human project lead selected the downset case and requested
+        agreement with the upstream statement, a complete proof and Lean
+        verification using only the standard three axioms and Mathlib.
+  notes: >-
+    The human project lead is identified by the GitHub handle nakanoh.
+    AI agents generated the formal proof code under that direction.
+
+fidelity:
+  divergences: >-
+    The restriction to downsets is essential to this proof. It gives a
+    linear subspace already in 3A. The tenfold statement asks for a coset
+    and some positive absolute constant, witnessed here by translation
+    zero and constant 3/2. The proof uses a three-family estimate with
+    base 4 in place of the stronger base 2 + √5 from Green and Tao.
+    It does not formalize their full Hamming-ball expansion theorem.
+
+review:
+  status: self-assessed
+  reviewers: []
+  notes: >-
+    The development agents checked the mathematical argument, compared
+    the tenfold statement with the upstream Lean type and inspected the
+    proof's axiom dependencies. No independent human review is claimed.
+
+alignment:
+  namespace: "Green50"
+  statements:
+    - source: "Downward closure of supports in the binary cube"
+      lean: "Green50.IsDownset"
+      module: "Solution"
+      status: defined
+      note: >-
+        This predicate is defined in full in both Challenge and Solution.
+        A vector belongs whenever its support is contained in the support
+        of a member of A.
+    - source: "Green and Tao, remarks at the end of Section 4"
+      lean: "Green50.green_50.variants.downset_three"
+      module: "Solution"
+      status: proved
+      note: "A linear subspace of codimension at most (3/2) log₂(1/α) lies in 3A."
+    - source: "Green, Problem 50, restricted to nonempty downsets"
+      lean: "Green50.green_50.variants.downset"
+      module: "Solution"
+      status: proved
+      note: "Adding seven zero summands puts the same subspace in 10A."
+
+acknowledgements: "The project uses Lean 4 and Mathlib."
